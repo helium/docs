@@ -537,3 +537,114 @@ and internet access.
 - RadSec connects but phones are rejected:
   - Make sure the NAS-ID has been onboarded to the Helium Network
   - Double-check ANQP profile creation steps
+
+## Quality Metrics via SNMP (Beta)
+
+:::caution Beta
+
+Tested in Helium's lab on an Aruba 7005 running AOS 8.10; no production deployments yet.
+
+:::
+
+Helium can poll the Mobility Controller over SNMPv3 to report Wi-Fi quality for your venue. Access
+is read-only. Helium collects:
+
+- **Per AP:** name, model, firmware, status and group.
+- **Per radio:** channel, transmit power, noise floor, channel utilization, retry rate and client
+  count.
+- **Per client:** RSSI, SNR, link speed, bytes up and down, retransmits and association time.
+
+### Prerequisites
+
+- An AOS 8 Mobility Controller, standalone or a managed device.
+- A network path from Helium's poller to the controller on UDP port 161. Helium provides a VPN
+  endpoint (WireGuard or IPsec). If the controller can't run the VPN itself (the 7005 can't run
+  WireGuard), use a small router or host on the same network that runs the VPN and forwards UDP 161
+  to the controller. Ask your Helium Plus contact for the VPN details.
+
+### Create a Read-Only SNMPv3 User
+
+1. Click on **Configuration** and **System** in the left menu column.
+2. Click on **SNMP** in the menu bar across the top. At narrow window widths it may be hidden under
+   the overflow arrow at the end of the menu bar.
+
+<figure className="screensnippet-wrapper">
+  <img
+    src={useBaseUrl('img/mobile-data-only/aruba-snmp/1-config-system-snmp-tab.jpg')}
+    style={{ maxHeight: '500px' }}
+    className="add-border-radius add-shadow add-shadow-margin"
+  />
+  <figcaption>The SNMP tab under Configuration → System.</figcaption>
+</figure>
+
+3. Scroll down to **Users for SNMPv3** and click the **\+** below the list.
+
+<figure className="screensnippet-wrapper">
+  <img
+    src={useBaseUrl('img/mobile-data-only/aruba-snmp/2-snmpv3-users-list.jpg')}
+    style={{ maxHeight: '500px' }}
+    className="add-border-radius add-shadow add-shadow-margin"
+  />
+  <figcaption>The Users for SNMPv3 list.</figcaption>
+</figure>
+
+4. Set **User name** to `helium-poller`.
+5. Set **Authentication protocol** to **SHA** and enter an authentication password.
+6. Set **Privacy protocol** to **AES** and enter a privacy password.
+7. Click **Submit**.
+
+<figure className="screensnippet-wrapper">
+  <img
+    src={useBaseUrl('img/mobile-data-only/aruba-snmp/3-add-snmpv3-user-form.jpg')}
+    style={{ maxHeight: '500px' }}
+    className="add-border-radius add-shadow add-shadow-margin"
+  />
+  <figcaption>The new SNMPv3 user with SHA authentication and AES privacy.</figcaption>
+</figure>
+
+8. Click **Pending Changes** in the top right corner.
+9. Click **Deploy Changes** in the pop up.
+
+Both passwords must be at least 8 characters.
+
+To do the same from the CLI:
+
+```bash
+configure terminal
+snmp-server user helium-poller auth-prot sha <AUTH-PASSWORD> priv-prot AES <PRIV-PASSWORD>
+write memory
+show snmp user-table
+```
+
+The user table should list `helium-poller` with `SHA` and `AES`.
+
+If you delete the user and add it again with the same name, AOS returns
+`Pending delete cmd not processed; please commit or purge before adding the same config.` Run
+`write memory` after the `no snmp-server user helium-poller` line, then add the user again.
+
+### Verify SNMP Access
+
+From a host on the controller's network, run:
+
+```bash
+snmpget -v3 -l authPriv -u helium-poller -a SHA -A '<AUTH-PASSWORD>' -x AES -X '<PRIV-PASSWORD>' <CONTROLLER-IP> 1.3.6.1.2.1.1.1.0
+```
+
+The response should look like:
+
+```
+SNMPv2-MIB::sysDescr.0 = STRING: ArubaOS (MODEL: Aruba7005-US), Version 8.10...
+```
+
+### Send Details to Helium
+
+Send your Helium Plus contact:
+
+- The controller IP address, or its IP address on the VPN tunnel
+- The SNMPv3 user name
+- The authentication protocol (SHA) and password
+- The privacy protocol (AES) and password
+- The security level: `authPriv`
+- The SSID name(s) to track
+
+Share the passwords privately, never in an email thread or support ticket.
