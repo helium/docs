@@ -268,7 +268,8 @@ Before you begin, make sure you have:
 
 - **An organization hosted on the US Meraki cloud**. The Dashboard footer shows where your data is
   hosted.
-- **Full organization admin** rights in the Meraki Dashboard, to approve the authorization link.
+- **Full organization admin** rights in the Meraki Dashboard, to approve the authorization link and
+  to turn on Early API Access.
 
 ### Share Your Organization Details
 
@@ -290,6 +291,41 @@ Send the following to your Helium Plus contact:
   <figcaption>Find the organization ID in the Dashboard footer.</figcaption>
 </figure>
 <br />
+
+### Turn On Early API Access
+
+Turn on Meraki's Early API Access for the same organization. Helium reads some of its quality
+metrics, such as AP model, AP client count and how much of the channel each AP uses itself, from
+Meraki API endpoints that are only available to organizations that have opted in. Without it, the
+integration still works, but those metrics are missing.
+
+1. In the Meraki Dashboard, go to **Organization** > **Early Access**.
+2. Find **Early API Access** and turn it on.
+3. Click **Opt-in settings** and choose whether it applies to all your organizations or only to the
+   network you use for Helium.
+
+<figure className="screensnippet-wrapper">
+  <img
+    src={useBaseUrl('img/mobile-data-only/meraki/qm-early-access-menu.png')}
+    style={{ maxHeight: '600px' }}
+    className="add-border-radius add-shadow add-shadow-margin"
+  />
+  <figcaption>Open Early Access from the Organization menu.</figcaption>
+</figure>
+<br />
+
+<figure className="screensnippet-wrapper">
+  <img
+    src={useBaseUrl('img/mobile-data-only/meraki/qm-early-access-api.png')}
+    style={{ maxHeight: '500px' }}
+    className="add-border-radius add-shadow add-shadow-margin"
+  />
+  <figcaption>Turn on Early API Access for the organization.</figcaption>
+</figure>
+<br />
+
+You can do this before or after you authorize the metrics poller. It doesn't require a new
+authorization.
 
 ### Authorize the Metrics Poller
 
