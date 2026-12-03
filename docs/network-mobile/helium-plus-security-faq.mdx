@@ -144,3 +144,71 @@ Each onboarded network should use a unique NAS-ID that matches the MAC address (
 NAS-ID) of the deployed equipment. Sharing NAS-IDs across locations can cause accounting and reward
 attribution issues. For large deployments with multiple NAS-IDs, consider the
 [Helium Plus](https://www.helium.com/plus) program.
+
+## Quality Metrics FAQ
+
+### What is the quality metrics integration?
+
+Helium reads Wi-Fi quality metrics from your controller or cloud dashboard to monitor the experience
+carrier subscribers get on your network: signal strength and signal-to-noise ratio, link speeds,
+packet loss and retries, channel utilization, client counts and throughput. Depending on the venue
+tier and the partner carrier's requirements, the integration may be required. Contact the Helium
+sales team for details about your site.
+
+Setup depends on your equipment:
+
+- **Cisco Meraki:** a read-only Meraki OAuth integration.
+  [Meraki guide](/mobile/helium-plus-meraki#quality-metrics-integration)
+- **Ubiquiti UniFi:** a view-only controller user, reached over a WireGuard VPN.
+  [UniFi guide](/mobile/helium-plus-ubiquiti#quality-metrics-integration)
+- **Aruba Mobility Controller:** read-only SNMPv3 polling (Beta).
+  [Aruba guide](/mobile/helium-plus-aruba#quality-metrics-via-snmp-beta)
+
+### Does the Meraki integration need a VPN, an agent or firewall changes?
+
+No. Helium reads from the Meraki cloud API, so nothing is installed on your network and no inbound
+access is needed. A full organization admin approves the integration once per organization.
+
+### What can the Meraki integration access?
+
+The integration requests only two read-only telemetry scopes:
+
+- `wireless:telemetry:read`
+- `dashboard:general:telemetry:read`
+
+It can't view or change your configuration. Meraki issues the access token for these scopes only and
+enforces them on every API call, so the limit doesn't depend on Helium's code. The admin sees the
+exact scopes on the consent screen before approving.
+
+### How can I audit what the Meraki integration can do?
+
+Because it's a standard Meraki OAuth integration, Meraki's own documentation describes how access is
+granted and limited: the [OAuth overview](https://developer.cisco.com/meraki/api-v1/oauth-overview/)
+and the [OAuth scopes](https://developer.cisco.com/meraki/api-v1/oauth-access-scopes) reference. In
+the Dashboard, go to **Organization** > **Integrations** and open **wifi-qm-poller** to see the
+access you granted and when it was last used.
+
+### Can I limit collection to my Passpoint SSID?
+
+Yes, on Meraki. When you share your organization details, list the networks and the exact SSID names
+to read from. Without them, Helium reads every network with wireless APs and every SSID in the
+organization, so we recommend naming your Passpoint SSID.
+
+### Can my network push metrics to Helium instead?
+
+Not for Meraki. Helium pulls metrics through Meraki's OAuth integration, which is the access method
+Meraki officially supports, rather than maintaining a separate push path.
+
+### Why does Helium ask me to turn on Early API Access in Meraki?
+
+Some metrics, such as AP model, AP client count and how much of the channel each AP uses itself,
+come from Meraki API endpoints that are only available to organizations that opt in to Early API
+Access. The integration works without it, but those metrics are missing. Turning it on doesn't
+require a new approval. See
+[Turn On Early API Access](/mobile/helium-plus-meraki#turn-on-early-api-access).
+
+### Can I stop sharing metrics?
+
+Yes. On Meraki, go to **Organization** > **Integrations**, open **wifi-qm-poller** and click
+**Remove**. Collection stops. Let your Helium Plus contact know, since the integration may be
+required for your venue tier.
