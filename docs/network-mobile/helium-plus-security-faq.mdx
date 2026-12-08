@@ -164,6 +164,15 @@ Setup depends on your equipment:
 - **Aruba Mobility Controller:** read-only SNMPv3 polling (Beta).
   [Aruba guide](/mobile/helium-plus-aruba#quality-metrics-via-snmp-beta)
 
+### What data does the quality metrics integration collect?
+
+Helium collects Wi-Fi performance measurements for each connected client device, such as signal
+strength, link speed, packet loss and channel utilization. Each record also includes the SSID, the
+MAC address of the client device and the MAC address of the access point serving it.
+
+Helium does not collect user names, phone numbers, account details, IP addresses or browsing content
+through this integration.
+
 ### Does the Meraki integration need a VPN, an agent or firewall changes?
 
 No. Helium reads from the Meraki cloud API, so nothing is installed on your network and no inbound
