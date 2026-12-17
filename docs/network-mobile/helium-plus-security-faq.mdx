@@ -144,3 +144,79 @@ Each onboarded network should use a unique NAS-ID that matches the MAC address (
 NAS-ID) of the deployed equipment. Sharing NAS-IDs across locations can cause accounting and reward
 attribution issues. For large deployments with multiple NAS-IDs, consider the
 [Helium Plus](https://www.helium.com/plus) program.
+
+## Quality Metrics FAQ
+
+### What is the quality metrics integration?
+
+Helium reads Wi-Fi quality metrics from your controller or cloud dashboard to monitor the experience
+carrier subscribers get on your network: signal strength and signal-to-noise ratio, link speeds,
+packet loss and retries, channel utilization, client counts and throughput. Depending on the venue
+tier and the partner carrier's requirements, the integration may be required. Contact the Helium
+sales team for details about your site.
+
+Setup steps for each supported platform are in its guide:
+
+- [Cisco Meraki](/mobile/helium-plus-meraki#quality-metrics-integration)
+- [Ubiquiti UniFi](/mobile/helium-plus-ubiquiti#quality-metrics-integration)
+- [Aruba Mobility Controller](/mobile/helium-plus-aruba#quality-metrics-via-snmp-beta) (Beta)
+
+### What data does the quality metrics integration collect?
+
+Helium collects Wi-Fi performance measurements for each connected client device, such as signal
+strength, link speed, packet loss and channel utilization. Each record also includes the SSID, the
+MAC address of the client device and the MAC address of the access point serving it.
+
+Helium does not collect user names, phone numbers, account details, IP addresses or browsing content
+through this integration.
+
+### Can I limit collection to my Helium SSID?
+
+Yes. Tell your Helium Plus contact which SSID is Helium-enabled, and Helium only collects data on
+devices connected to that SSID.
+
+### What access does Helium need?
+
+Read-only access. Helium can't change your network configuration. You grant access through your
+platform's own controls, so you can review or remove it there at any time:
+
+- **Cisco Meraki:** a Meraki OAuth integration limited to two read-only telemetry scopes,
+  `wireless:telemetry:read` and `dashboard:general:telemetry:read`. Meraki enforces these scopes on
+  every API call. See Meraki's
+  [OAuth overview](https://developer.cisco.com/meraki/api-v1/oauth-overview/) and
+  [OAuth scopes](https://developer.cisco.com/meraki/api-v1/oauth-access-scopes).
+- **Ubiquiti UniFi:** a local, view-only controller user.
+- **Aruba Mobility Controller:** a read-only SNMPv3 user.
+
+### Does the integration need a VPN or firewall changes?
+
+It depends on where your controller runs. Helium never installs software or agents on your network.
+
+- **Cloud-managed platforms (Cisco Meraki):** no. Helium reads from the vendor's cloud API, so no
+  VPN or inbound access is needed.
+- **On-premises controllers (Ubiquiti UniFi, Aruba):** yes. Helium provides a VPN, and you allow the
+  metrics poller to reach the controller through it. Your platform's guide lists the exact rules.
+
+### Can my network push metrics to Helium instead?
+
+No. To support the widest range of equipment with one consistent collection model, Helium pulls
+metrics from every platform rather than accepting pushed data.
+
+### Can I stop sharing metrics?
+
+Yes. Remove the access you granted, and collection stops:
+
+- **Cisco Meraki:** go to **Organization** > **Integrations**, open **wifi-qm-poller** and click
+  **Remove**.
+- **Ubiquiti UniFi:** delete the metrics user from the controller.
+- **Aruba Mobility Controller:** delete the `helium-poller` SNMPv3 user.
+
+Let your Helium Plus contact know, since the integration may be required for your venue tier.
+
+### Why does Helium ask Meraki users to turn on Early API Access?
+
+Some metrics, such as AP model, AP client count and how much of the channel each AP uses itself,
+come from Meraki API endpoints that are only available to organizations that opt in to Early API
+Access. The integration works without it, but those metrics are missing. Turning it on doesn't
+require a new approval. See
+[Turn On Early API Access](/mobile/helium-plus-meraki#turn-on-early-api-access).
